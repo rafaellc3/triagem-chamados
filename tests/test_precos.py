@@ -10,8 +10,10 @@ def test_custo_com_cache():
         "cache_creation_input_tokens": 1_000_000,
         "cache_read_input_tokens": 1_000_000,
     }
-    # 2,00 + 2,50 (escrita 1,25x) + 0,20 (leitura 0,1x) + 1,00 de saída
-    assert custo_usd("claude-sonnet-5-5", uso) == pytest.approx(5.70)
+    # 2,00 + 2,50 (escrita 1,25x) + 0,10 (leitura 0,05x no Sonnet 5.5) + 1,00 de saída
+    assert custo_usd("claude-sonnet-5-5", uso) == pytest.approx(5.60)
+    # Haiku 5.5 lê o cache a 0,1x: 0,10 + 0,125 + 0,01 + 0,05
+    assert custo_usd("claude-haiku-5-5", uso) == pytest.approx(0.285)
 
 
 def test_campos_ausentes_contam_zero():

@@ -1,7 +1,8 @@
 """Preço por milhão de tokens (USD) e cálculo de custo a partir do uso real.
 
 Fonte: tabela de preços da Anthropic para a API direta, conferida em 02/12/2026.
-Escrita em cache custa 1,25x a entrada; leitura de cache custa 0,1x.
+Escrita em cache (5 minutos) custa 1,25x a entrada. Leitura de cache custa 0,05x no Opus 5.5
+e no Sonnet 5.5 e 0,1x no Haiku 5.5. Este projeto não usa cache; o cálculo fica certo caso use.
 """
 
 from __future__ import annotations
@@ -13,6 +14,9 @@ PRECOS_USD_POR_MTOK: dict[str, tuple[float, float]] = {
     "claude-sonnet-5-5": (2.00, 10.00),
     "claude-opus-5-5": (4.00, 20.00),
 }
+
+# Multiplicador da leitura de cache sobre o preço de entrada.
+LEITURA_CACHE = {"claude-haiku-5-5": 0.10, "claude-sonnet-5-5": 0.05, "claude-opus-5-5": 0.05}
 
 APELIDOS = {
     "haiku": "claude-haiku-5-5",
@@ -37,6 +41,6 @@ def custo_usd(modelo: str, uso: Mapping[str, int | None]) -> float:
     return (
         tokens_entrada * entrada
         + escrita_cache * entrada * 1.25
-        + leitura_cache * entrada * 0.10
+        + leitura_cache * entrada * LEITURA_CACHE[modelo]
         + tokens_saida * saida
     ) / 1_000_000
